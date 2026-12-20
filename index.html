@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Asmaa</title>
+  <meta name="description" content="A little starry gift for Asmaa." />
+  <meta property="og:title" content="For Asmaa" />
+  <meta property="og:description" content="A little starry gift for Asmaa." />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS for responsive utility layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Great Vibes (script), Playfair Display (serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-void: #030106;
+      --accent-pink: #f472b6;
+      --accent-magenta: #c026d3;
+      --crimson: #b91c3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Centered vertical 9:16 portrait frame (full viewport on mobile) */
+    #appFrame {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      background-color: var(--bg-void);
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 640px) {
+      #appFrame {
+        width: min(100vw, 56.25vh);
+        height: min(100vh, 177.78vw);
+        aspect-ratio: 9 / 16;
+      }
+    }
+
+    /* Fullscreen twinkling starfield background canvas */
+    #starCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ambient magenta-purple nebula glow */
+    .nebula-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.14) 0%, rgba(236, 72, 153, 0.08) 32%, rgba(3, 1, 6, 0) 70%),
+        radial-gradient(circle at 20% 80%, rgba(192, 38, 211, 0.09) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(244, 114, 182, 0.08) 0%, transparent 45%);
+    }
+
+    /* Stage container system: active stage is strictly visible & on top */
+    .stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 1;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: opacity 0.7s ease, visibility 0.7s ease, transform 0.7s ease;
+    }
+
+    .stage.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 20;
+    }
+
+    /* Stage 1: Glowing white script text */
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.6rem, 13vw, 6.2rem);
+      line-height: 1.1;
+      color: #ffffff;
+      text-align: center;
+      text-shadow:
+        0 0 18px rgba(255, 255, 255, 0.65),
+        0 0 42px rgba(244, 114, 182, 0.45),
+        0 0 80px rgba(192, 38, 211, 0.35);
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .tap-hint {
+      position: absolute;
+      bottom: max(2.2rem, env(safe-area-inset-bottom, 2.2rem));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.68);
+      text-align: center;
+      white-space: nowrap;
+      animation: pulseHint 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.38; transform: translateX(-50%) scale(0.98); }
+      50% { opacity: 0.92; transform: translateX(-50%) scale(1.02); }
+    }
+
+    /* Stage 2: 3D Wax-Sealed Envelope */
+    #stage2 {
+      overflow: hidden;
+    }
+
+    .envelope-scene {
+      perspective: 1100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: floatEnvelope 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+      50% { transform: translateY(-10px) rotate(0.8deg); }
+    }
+
+    .envelope {
+      position: relative;
+      width: min(86vw, 340px);
+      height: min(56vw, 224px);
+      background: linear-gradient(145deg, #f8f5f2 0%, #ebe3dc 55%, #dfd4ca 100%);
+      border-radius: 14px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.72),
+        0 0 40px rgba(244, 114, 182, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transform-style: preserve-3d;
+    }
+
+    /* Envelope bottom/side fold lines */
+    .envelope-body-folds {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .envelope-body-folds::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top right, transparent 49.4%, rgba(160, 140, 125, 0.28) 50%, transparent 50.6%),
+        linear-gradient(to top left, transparent 49.4%, rgba(160, 140, 125, 0.28) 50%, transparent 50.6%);
+    }
+
+    /* Top triangular flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
+    }
+
+    .envelope-flap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #fffdfb 0%, #efe8e1 75%, #e2d6cc 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    .envelope.opened .envelope-flap {
+      transform: rotateX(-178deg);
+      z-index: 1;
+    }
+
+    /* Faint postal ring stamp */
+    .envelope-stamp {
+      position: absolute;
+      bottom: 11%;
+      right: 6%;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 2px solid rgba(110, 95, 88, 0.25);
+      box-shadow: inset 0 0 0 4px rgba(110, 95, 88, 0.08);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Glossy crimson wax seal */
+    .wax-seal-wrapper {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      width: 68px;
+      height: 68px;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .wax-seal-wrapper.shaking {
+      animation: sealShake 0.42s ease-in-out both;
+    }
+
+    @keyframes sealShake {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      20% { transform: translate(-52%, -49%) rotate(-5deg); }
+      40% { transform: translate(-48%, -51%) rotate(5deg); }
+      60% { transform: translate(-51%, -50%) rotate(-3deg); }
+      80% { transform: translate(-49%, -50%) rotate(3deg); }
+    }
+
+    .seal-half {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle at 32% 28%, #f25777 0%, #c81e45 45%, #8f1130 85%, #660a21 100%);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.45),
+        inset 0 2px 6px rgba(255, 255, 255, 0.35),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .seal-half::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 210, 220, 0.35);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .seal-letter {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: rgba(255, 230, 235, 0.92);
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(255, 190, 205, 0.35);
+      z-index: 2;
+    }
+
+    .seal-left {
+      clip-path: polygon(0 0, 56% 0, 46% 32%, 55% 60%, 44% 100%, 0 100%);
+    }
+
+    .seal-right {
+      clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%, 55% 60%, 46% 32%);
+    }
+
+    .wax-seal-wrapper.cracked .seal-left {
+      transform: translate(-3px, 1px) rotate(-3deg);
+    }
+
+    .wax-seal-wrapper.cracked .seal-right {
+      transform: translate(3px, -1px) rotate(3deg);
+    }
+
+    .wax-seal-wrapper.split .seal-left {
+      transform: translate(-54px, 68px) rotate(-42deg);
+      opacity: 0;
+    }
+
+    .wax-seal-wrapper.split .seal-right {
+      transform: translate(58px, 74px) rotate(48deg);
+      opacity: 0;
+    }
+
+    /* Jagged crack overlay SVG */
+    .seal-crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .wax-seal-wrapper.cracked .seal-crack-svg {
+      opacity: 1;
+    }
+
+    /* Wax crumb particles */
+    .wax-crumb {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #e11d48, #881337);
+      pointer-events: none;
+      z-index: 7;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      animation: crumbBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes crumbBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* Stage 3: Soft Glowing Love Letter Card */
+    #stage3 {
+      justify-content: center;
+      align-items: center;
+      gap: 1.25rem;
+      padding: max(1.25rem, env(safe-area-inset-top, 1.25rem)) 1.25rem max(1.75rem, env(safe-area-inset-bottom, 1.75rem));
+      overflow-y: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: min(92vw, 400px);
+      max-height: calc(100dvh - 10.5rem);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 1.55rem 1.45rem;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(252, 249, 247, 0.97) 0%, rgba(238, 230, 226, 0.96) 100%);
+      color: #261e22;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        0 0 45px rgba(244, 114, 182, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      opacity: 0;
+      transform: translateY(22px) scale(0.97);
+    }
+
+    #stage3.active .letter-card {
+      animation: letterReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes letterReveal {
+      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0px) scale(1); }
+    }
+
+    .letter-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.25rem, 4.8vw, 1.45rem);
+      font-weight: 600;
+      line-height: 1.3;
+      color: #3a2630;
+      margin-bottom: 0.9rem;
+    }
+
+    .letter-body {
+      font-size: clamp(0.92rem, 3.6vw, 0.98rem);
+      line-height: 1.65;
+      color: #2d2328;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .letter-body p {
+      margin-bottom: 0.85rem;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .letter-signoff {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.75rem, 6.5vw, 2.05rem);
+      line-height: 1.2;
+      color: #a21c4e;
+      text-align: right;
+      margin-top: 0.85rem;
+    }
+
+    .letter-action {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* Glossy pink pill buttons */
+    .pink-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2.2rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: linear-gradient(180deg, #f9a8d4 0%, #ec4899 52%, #db2777 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow:
+        0 12px 30px rgba(236, 72, 153, 0.45),
+        0 0 24px rgba(244, 114, 182, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.4s ease;
+    }
+
+    .pink-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Stage 4: Galaxy & Portrait */
+    #galaxyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      opacity: 1;
+      transition: opacity 0.65s ease;
+      pointer-events: none;
+    }
+
+    #galaxyCanvas.hidden-canvas {
+      opacity: 0;
+    }
+
+    .galaxy-controls {
+      position: relative;
+      z-index: 25;
+      margin-top: clamp(7rem, 34%, 13rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .galaxy-controls.fade-out {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+    }
+
+    /* Magenta-pink dissolve flash */
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 240, 250, 0.92) 0%, rgba(232, 121, 249, 0.55) 45%, rgba(192, 38, 211, 0.25) 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    .flash-overlay.flash {
+      opacity: 1;
+    }
+
+    /* Portrait reveal wrapper */
+    .portrait-reveal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 22;
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.95s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .portrait-reveal.visible {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* 3:4 Portrait frame sized to match the user's photo, dynamically adjusted on upload */
+    #portraitFrame,
+    .portrait-frame {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      width: 85vw;
+      max-width: 340px;
+      max-height: 62vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #030106;
+      box-shadow:
+        0 0 65px rgba(232, 121, 249, 0.38),
+        0 0 110px rgba(219, 39, 119, 0.25);
+    }
+
+    .portrait-halo {
+      position: absolute;
+      inset: -18%;
+      background: radial-gradient(circle at 50% 48%, rgba(244, 114, 182, 0.28) 0%, rgba(192, 38, 211, 0.16) 42%, transparent 72%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #portraitCanvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 2;
+    }
+
+    .portrait-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(3, 1, 6, 0.35) 84%, rgba(3, 1, 6, 0.82) 100%);
+    }
+
+    /* Stage 4 utility buttons (Upload Photo top-right, Share bottom) */
+    .upload-btn {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      z-index: 45;
+      padding: 0.45rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.78rem;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .upload-btn.show {
+      display: inline-flex;
+    }
+
+    .share-bar {
+      position: absolute;
+      bottom: max(1.1rem, env(safe-area-inset-bottom, 1.1rem));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .share-bar.show {
+      display: flex;
+    }
+
+    /* Toast feedback */
+    #toast {
+      position: absolute;
+      top: 0.9rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 60;
+      padding: 0.5rem 1.1rem;
+      border-radius: 9999px;
+      background: rgba(28, 12, 34, 0.9);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      color: #fff;
+      font-size: 0.82rem;
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="appFrame">
+    <!-- Twinkling Starfield Background -->
+    <canvas id="starCanvas"></canvas>
+    <div class="nebula-bg"></div>
+
+    <!-- Toast Message -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Magenta Dissolve Flash -->
+    <div id="flashOverlay" class="flash-overlay"></div>
+
+    <!-- STAGE 1: Opening Screen (VISIBLE ON LOAD) -->
+    <section id="stage1" class="stage active" aria-label="Opening">
+      <h1 class="script-title">To Asmaa</h1>
+      <p class="tap-hint">Tap to continue</p>
+    </section>
+
+    <!-- STAGE 2: 3D Wax-Sealed Envelope (No "Asmaa" text underneath the wax seal) -->
+    <section id="stage2" class="stage" aria-label="Wax sealed envelope">
+      <div class="envelope-scene">
+        <div id="envelope" class="envelope">
+          <div class="envelope-body-folds"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-stamp" aria-hidden="true"></div>
+
+          <!-- Glossy Crimson Wax Seal with "A" and crack overlay -->
+          <div id="waxSeal" class="wax-seal-wrapper">
+            <div class="seal-half seal-left">
+              <span class="seal-letter">A</span>
+            </div>
+            <div class="seal-half seal-right">
+              <span class="seal-letter">A</span>
+            </div>
+            <svg class="seal-crack-svg" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+              <path d="M38 2 L31 21 L38 39 L29 66" stroke="#1e0309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M31 21 L22 28" stroke="#1e0309" stroke-width="1.3" stroke-linecap="round" />
+              <path d="M38 39 L47 45" stroke="#1e0309" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p class="tap-hint">Tap to open</p>
+    </section>
+
+    <!-- STAGE 3: Heartfelt Love Letter -->
+    <section id="stage3" class="stage" aria-label="Love letter">
+      <div class="letter-card">
+        <h2 class="letter-heading">Dear Asmaa,</h2>
+        <div class="letter-body">
+          <p>
+            I wanted to make you something that feels as soft, rare, and unforgettable as you are.
+          </p>
+          <p>
+            You have this effortless way of making ordinary moments glow—your laugh, your warmth, and the quiet magic you bring into every room without even trying.
+          </p>
+          <p>
+            You are genuinely so beautiful, inside and out.
+          </p>
+          <p class="font-medium text-pink-800">
+            Now look up. I put us in the stars.
+          </p>
+        </div>
+        <div class="letter-signoff">Always yours</div>
+      </div>
+      <div class="letter-action">
+        <button id="openGiftBtn" type="button" class="pink-pill-btn">Open your gift</button>
+      </div>
+    </section>
+
+    <!-- STAGE 4: Spinning Spiral Galaxy -> Portrait Frame -->
+    <section id="stage4" class="stage" aria-label="Galaxy gift">
+      <canvas id="galaxyCanvas"></canvas>
+
+      <div id="galaxyControls" class="galaxy-controls">
+        <p class="text-xs uppercase tracking-[0.2em] text-pink-200/80">Spin the galaxy</p>
+        <button id="tapGalaxyBtn" type="button" class="pink-pill-btn px-10 py-3.5 text-lg">Tap!</button>
+      </div>
+
+      <div id="portraitReveal" class="portrait-reveal">
+        <div id="portraitFrame" class="portrait-frame">
+          <div class="portrait-halo"></div>
+          <canvas id="portraitCanvas"></canvas>
+          <div class="portrait-vignette"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 4 Upload Photo Button (top-right) -->
+    <button id="uploadPhotoBtn" type="button" class="upload-btn" aria-label="Upload Photo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <span>Upload Photo</span>
+    </button>
+    <input id="photoInput" type="file" accept="image/*" class="hidden" />
+
+    <!-- Stage 4 Copy-Link Button (bottom) -->
+    <div id="shareBar" class="share-bar">
+      <button id="shareBtn" type="button" class="pink-pill-btn px-10 py-2.5 text-sm" aria-label="Copy this page link">Copy Link</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // State & DOM References
+      // ================================================================
+      const ATTACHED_PHOTO_NAME = 'GEM_PHOTO_38B26A77-0223-4D32-A4FC-3CD91B081236_L0_001_C57533B8-8F8E-49F0-B6F5-3D92CA7C63F1_6B49CF09-3BEE-48BF-9315-CEA24260799D.png';
+
+      let currentStage = 1;
+      let isTransitioning = false;
+      let audioCtx = null;
+      let starAnimId = null;
+      let galaxyAnimId = null;
+      let galaxyRevealed = false;
+      let galaxySpeed = 0.022;
+      let galaxyTargetSpeed = 0.022;
+      let currentPortraitImg = null;
+      let toastTimer = null;
+
+      const appFrame = document.getElementById('appFrame');
+      const starCanvas = document.getElementById('starCanvas');
+      const galaxyCanvas = document.getElementById('galaxyCanvas');
+      const portraitCanvas = document.getElementById('portraitCanvas');
+      const portraitFrame = document.getElementById('portraitFrame');
+      const stages = [
+        document.getElementById('stage1'),
+        document.getElementById('stage2'),
+        document.getElementById('stage3'),
+        document.getElementById('stage4')
+      ];
+      const envelopeEl = document.getElementById('envelope');
+      const waxSealEl = document.getElementById('waxSeal');
+      const galaxyControls = document.getElementById('galaxyControls');
+      const flashOverlay = document.getElementById('flashOverlay');
+      const portraitReveal = document.getElementById('portraitReveal');
+      const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
+      const photoInput = document.getElementById('photoInput');
+      const shareBar = document.getElementById('shareBar');
+      const shareBtn = document.getElementById('shareBtn');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      // ================================================================
+      // Web Audio API: romantic synthesized sound effects (no external audio)
+      // ================================================================
+      function getAudioContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      // Stage 1 -> Stage 2: soft sparkling chime
+      function playStage1Chime() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [880, 1318.51];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.linearRampToValueAtTime(0.09, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 1.15);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 1.2);
+          });
+        } catch (_err) {}
+      }
+
+      // Stage 2: wax seal crack sound
+      function playCrackSound() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const duration = 0.16;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.15));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1850;
+          filter.Q.value = 1.4;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + duration);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+        } catch (_err) {}
+      }
+
+      // Stage 2: gentle paper open sound
+      function playEnvelopeOpenSound() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const duration = 0.55;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(650, now);
+          filter.frequency.exponentialRampToValueAtTime(1400, now + duration);
+          filter.Q.value = 0.9;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + duration + 0.05);
+        } catch (_err) {}
+      }
+
+      // Stage 3 -> Stage 4: soft ascending shimmer
+      function playStage3Shimmer() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.075;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.065, t + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 1.15);
+          });
+        } catch (_err) {}
+      }
+
+      // Stage 4: rising cosmic whoosh synced with ~1.8s galaxy spin
+      function playGalaxyWhoosh() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const duration = 1.7;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(180, now);
+          filter.frequency.exponentialRampToValueAtTime(1900, now + duration * 0.9);
+          filter.Q.value = 1.6;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + duration * 0.78);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + duration + 0.05);
+        } catch (_err) {}
+      }
+
+      // Stage 4: warm Cmaj7 reveal chord
+      function playRevealChord() {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const chord = [261.63, 329.63, 392.00, 493.88, 659.25];
+          chord.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(i === 0 ? 0.055 : 0.042, now + 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 2.25);
+          });
+        } catch (_err) {}
+      }
+
+      // ================================================================
+      // Stage Switcher
+      // ================================================================
+      function goToStage(nextStage) {
+        currentStage = nextStage;
+        stages.forEach((el, idx) => {
+          if (!el) return;
+          el.classList.toggle('active', idx + 1 === nextStage);
+        });
+
+        const showStage4UI = nextStage === 4;
+        if (uploadPhotoBtn) uploadPhotoBtn.classList.toggle('show', showStage4UI);
+        if (shareBar) shareBar.classList.toggle('show', showStage4UI);
+      }
+
+      // ================================================================
+      // Background Twinkling Starfield
+      // ================================================================
+      const stars = [];
+      const STAR_COUNT = 130;
+
+      function resizeStarCanvas() {
+        if (!starCanvas || !appFrame) return;
+        const rect = appFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        starCanvas.width = Math.floor(rect.width * dpr);
+        starCanvas.height = Math.floor(rect.height * dpr);
+        const ctx = starCanvas.getContext('2d');
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initStars() {
+        stars.length = 0;
+        const rect = appFrame ? appFrame.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        const w = rect.width;
+        const h = rect.height;
+        for (let i = 0; i < STAR_COUNT; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.6 + Math.random() * 1.7,
+            baseAlpha: 0.25 + Math.random() * 0.65,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.008 + Math.random() * 0.02,
+            driftY: 0.04 + Math.random() * 0.14,
+            pinkish: Math.random() > 0.72
+          });
+        }
+      }
+
+      function animateStars() {
+        const ctx = starCanvas ? starCanvas.getContext('2d') : null;
+        if (ctx && appFrame) {
+          const rect = appFrame.getBoundingClientRect();
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.phase += s.speed;
+            s.y -= s.driftY;
+            if (s.y < -4) {
+              s.y = h + 4;
+              s.x = Math.random() * w;
+            }
+            const alpha = s.baseAlpha * (0.55 + 0.45 * Math.sin(s.phase));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = s.pinkish
+              ? `rgba(251, 207, 232, ${alpha.toFixed(3)})`
+              : `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+        starAnimId = requestAnimationFrame(animateStars);
+      }
+
+      // ================================================================
+      // Stage 2: Wax Seal Crack + Crumbs + Cleanup + Open Envelope
+      // ================================================================
+      function spawnWaxCrumbs() {
+        if (!envelopeEl) return;
+        const crumbCount = 14;
+        for (let i = 0; i < crumbCount; i++) {
+          const crumb = document.createElement('span');
+          crumb.className = 'wax-crumb';
+          const size = 4 + Math.random() * 6;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 42 + Math.random() * 75;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist + 22;
+          const rot = Math.round((Math.random() - 0.5) * 420);
+
+          crumb.style.width = `${size}px`;
+          crumb.style.height = `${size * (0.7 + Math.random() * 0.6)}px`;
+          crumb.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+          crumb.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+          crumb.style.setProperty('--rot', `${rot}deg`);
+          envelopeEl.appendChild(crumb);
+        }
+      }
+
+      function clearWaxEffects() {
+        if (waxSealEl) {
+          waxSealEl.style.opacity = '0';
+          waxSealEl.style.display = 'none';
+          const crackSvg = waxSealEl.querySelector('.seal-crack-svg');
+          if (crackSvg) {
+            crackSvg.style.opacity = '0';
+            crackSvg.style.display = 'none';
+          }
+        }
+        if (envelopeEl) {
+          envelopeEl.querySelectorAll('.wax-crumb').forEach((node) => node.remove());
+        }
+      }
+
+      function triggerEnvelopeSequence() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        try {
+          if (navigator.vibrate) navigator.vibrate([25, 30, 45]);
+        } catch (_err) {}
+
+        playCrackSound();
+
+        if (waxSealEl) {
+          waxSealEl.classList.add('shaking', 'cracked');
+        }
+        spawnWaxCrumbs();
+
+        setTimeout(() => {
+          if (waxSealEl) waxSealEl.classList.add('split');
+          if (envelopeEl) envelopeEl.classList.add('opened');
+          playEnvelopeOpenSound();
+        }, 500);
+
+        setTimeout(() => {
+          clearWaxEffects();
+          goToStage(3);
+          isTransitioning = false;
+        }, 1250);
+      }
+
+      // ================================================================
+      // Stage 4: Spinning Spiral Galaxy Canvas
+      // ================================================================
+      const galaxyParticles = [];
+      let galaxyAngle = 0;
+
+      function resizeGalaxyCanvas() {
+        if (!galaxyCanvas || !appFrame) return;
+        const rect = appFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        galaxyCanvas.width = Math.floor(rect.width * dpr);
+        galaxyCanvas.height = Math.floor(rect.height * dpr);
+        const ctx = galaxyCanvas.getContext('2d');
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initGalaxy() {
+        resizeGalaxyCanvas();
+        galaxyParticles.length = 0;
+        const rect = appFrame ? appFrame.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        const arms = 4;
+        const total = 950;
+        const maxR = Math.min(rect.width * 0.44, rect.height * 0.34, 220);
+        for (let i = 0; i < total; i++) {
+          const arm = i % arms;
+          const t = Math.pow(Math.random(), 0.72);
+          const radius = 6 + t * maxR;
+          const spin = radius * 0.042;
+          const spread = (Math.random() - 0.5) * (0.42 + t * 0.65);
+          const baseAngle = (arm / arms) * Math.PI * 2 + spin + spread;
+          const size = 0.9 + Math.random() * 2.1 * (1 - t * 0.35);
+
+          let color = '255,255,255';
+          if (t > 0.18 && t < 0.58) color = '244,114,182';
+          else if (t >= 0.58) color = '192,132,252';
+
+          galaxyParticles.push({ radius, baseAngle, size, color, alpha: 0.45 + Math.random() * 0.55 });
+        }
+
+        if (galaxyAnimId) cancelAnimationFrame(galaxyAnimId);
+        animateGalaxy();
+      }
+
+      function animateGalaxy() {
+        if (!galaxyCanvas || !appFrame || galaxyRevealed) return;
+        const ctx = galaxyCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const rect = appFrame.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        const cx = w / 2;
+        const cy = h * 0.44;
+        const trailAlpha = galaxySpeed > 0.08 ? 0.22 : 0.42;
+        ctx.fillStyle = `rgba(3, 1, 6, ${trailAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+
+        galaxySpeed += (galaxyTargetSpeed - galaxySpeed) * 0.055;
+        galaxyAngle += galaxySpeed;
+
+        // Soft glowing galactic core
+        const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 115);
+        coreGrad.addColorStop(0, 'rgba(255, 245, 252, 0.94)');
+        coreGrad.addColorStop(0.22, 'rgba(244, 114, 182, 0.48)');
+        coreGrad.addColorStop(0.55, 'rgba(168, 85, 247, 0.16)');
+        coreGrad.addColorStop(1, 'rgba(3, 1, 6, 0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 115, 0, Math.PI * 2);
+        ctx.fill();
+
+        const streakLen = galaxySpeed > 0.08 ? 2.4 : 1.4;
+        for (let i = 0; i < galaxyParticles.length; i++) {
+          const p = galaxyParticles[i];
+          const a = p.baseAngle + galaxyAngle;
+          const x = cx + Math.cos(a) * p.radius;
+          const y = cy + Math.sin(a) * p.radius * 0.42;
+
+          ctx.fillStyle = `rgba(${p.color}, ${p.alpha.toFixed(2)})`;
+          ctx.fillRect(x, y, p.size * streakLen, p.size);
+        }
+
+        galaxyAnimId = requestAnimationFrame(animateGalaxy);
+      }
+
+      // ================================================================
+      // Stage 4: Dynamic-Fit Portrait Renderer (exact photo, zero filters)
+      // ================================================================
+      function renderPortrait() {
+        if (!portraitCanvas || !portraitFrame) return;
+
+        // Dynamically match frame aspect ratio to the exact loaded photo
+        if (currentPortraitImg) {
+          const iw = currentPortraitImg.naturalWidth || currentPortraitImg.width;
+          const ih = currentPortraitImg.naturalHeight || currentPortraitImg.height;
+          if (iw > 0 && ih > 0) {
+            portraitFrame.style.aspectRatio = `${iw} / ${ih}`;
+          }
+        } else {
+          portraitFrame.style.aspectRatio = '3 / 4';
+        }
+
+        const rect = portraitFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(240, Math.round(rect.width || 300));
+        const h = Math.max(320, Math.round(rect.height || 400));
+
+        portraitCanvas.width = Math.round(w * dpr);
+        portraitCanvas.height = Math.round(h * dpr);
+
+        const ctx = portraitCanvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#030106';
+        ctx.fillRect(0, 0, w, h);
+
+        if (!currentPortraitImg) {
+          return;
+        }
+
+        // Draw uploaded photo directly with zero filters, zero scanlines, zero cropping, zero distortion
+        const iw = currentPortraitImg.naturalWidth || currentPortraitImg.width;
+        const ih = currentPortraitImg.naturalHeight || currentPortraitImg.height;
+        const scale = Math.min(w / iw, h / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2;
+
+        ctx.drawImage(currentPortraitImg, dx, dy, dw, dh);
+      }
+
+      function tryLoadAttachedPhoto() {
+        const img = new Image();
+        img.onload = () => {
+          currentPortraitImg = img;
+          renderPortrait();
+        };
+        img.onerror = () => {
+          currentPortraitImg = null;
+          renderPortrait();
+        };
+        img.src = ATTACHED_PHOTO_NAME;
+      }
+
+      function triggerGalaxyReveal() {
+        if (isTransitioning || galaxyRevealed) return;
+        isTransitioning = true;
+
+        galaxyTargetSpeed = 0.34;
+        playGalaxyWhoosh();
+        if (galaxyControls) galaxyControls.classList.add('fade-out');
+
+        setTimeout(() => {
+          if (flashOverlay) flashOverlay.classList.add('flash');
+        }, 1500);
+
+        setTimeout(() => {
+          galaxyRevealed = true;
+          if (galaxyCanvas) galaxyCanvas.classList.add('hidden-canvas');
+          if (galaxyAnimId) cancelAnimationFrame(galaxyAnimId);
+          if (portraitReveal) portraitReveal.classList.add('visible');
+          renderPortrait();
+          playRevealChord();
+        }, 1800);
+
+        setTimeout(() => {
+          if (flashOverlay) flashOverlay.classList.remove('flash');
+          isTransitioning = false;
+        }, 2200);
+      }
+
+      // ================================================================
+      // Single Global 1-Tap-Anywhere-Per-Step Click Listener
+      // ================================================================
+      document.addEventListener('click', (event) => {
+        try {
+          const target = event.target;
+          // Only ignore Stage 4 Upload Photo button, file input, and Copy Link button
+          if (target && target.closest('#shareBtn, #uploadPhotoBtn, #photoInput')) {
+            return;
+          }
+
+          if (isTransitioning) return;
+
+          if (currentStage === 1) {
+            isTransitioning = true;
+            playStage1Chime();
+            goToStage(2);
+            setTimeout(() => {
+              isTransitioning = false;
+            }, 420);
+          } else if (currentStage === 2) {
+            triggerEnvelopeSequence();
+          } else if (currentStage === 3) {
+            isTransitioning = true;
+            playStage3Shimmer();
+            goToStage(4);
+            setTimeout(() => {
+              initGalaxy();
+              isTransitioning = false;
+            }, 100);
+          } else if (currentStage === 4 && !galaxyRevealed) {
+            triggerGalaxyReveal();
+          }
+        } catch (_err) {
+          isTransitioning = false;
+        }
+      });
+
+      // ================================================================
+      // Upload Photo Handler (JPG / PNG / WEBP)
+      // ================================================================
+      if (uploadPhotoBtn && photoInput) {
+        uploadPhotoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          photoInput.click();
+        });
+      }
+
+      if (photoInput) {
+        photoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              currentPortraitImg = img;
+              renderPortrait();
+              showToast('Photo updated ✨');
+              if (!galaxyRevealed && currentStage === 4) {
+                triggerGalaxyReveal();
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ================================================================
+      // Copy-Link Button Handler
+      // ================================================================
+      if (shareBtn) {
+        shareBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+
+          const link = window.location.href;
+          const originalText = shareBtn.textContent;
+
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(link);
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = link;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              ta.setSelectionRange(0, ta.value.length);
+              const copied = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (!copied) throw new Error('Copy failed');
+            }
+
+            shareBtn.textContent = 'Link Copied!';
+            showToast('Link copied ✨');
+          } catch (err) {
+            showToast('Could not copy link');
+          } finally {
+            setTimeout(() => {
+              shareBtn.textContent = originalText;
+            }, 2200);
+          }
+        });
+      }
+
+      // ================================================================
+      // Resize Handling & Initialization
+      // ================================================================
+      window.addEventListener('resize', () => {
+        resizeStarCanvas();
+        if (currentStage === 4 && !galaxyRevealed) resizeGalaxyCanvas();
+        if (portraitReveal && portraitReveal.classList.contains('visible')) renderPortrait();
+      });
+
+      window.addEventListener('load', () => {
+        resizeStarCanvas();
+        initStars();
+        animateStars();
+        renderPortrait();
+        tryLoadAttachedPhoto();
+      });
+    })();
+  </script>
+</body>
+</html>
